@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DAOUNA NATURAL SHOP : produits Forever Living pour la santé, le bien-être, la beauté et les soins personnels.">
+  <title>DAOUNA NATURAL SHOP</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f8f3;
+      color: #26352b;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #174d32;
+      color: white;
+      text-align: center;
+      padding: 28px 15px;
+    }
+
+    header h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 15px;
+    }
+
+    nav {
+      background: #103b27;
+      padding: 12px;
+      text-align: center;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 7px;
+      font-size: 14px;
+      display: inline-block;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #dcebdc, #f4f8e9);
+      text-align: center;
+      padding: 38px 18px;
+    }
+
+    .hero h2 {
+      color: #174d32;
+      font-size: 25px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .section {
+      padding: 30px 15px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .section h2 {
+      text-align: center;
+      color: #174d32;
+      margin-bottom: 22px;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .category {
+      background: white;
+      padding: 18px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 8px #00000010;
+      font-weight: bold;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .product {
+      background: white;
+      padding: 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #00000012;
+      text-align: center;
+    }
+
+    .product h3 {
+      color: #174d32;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+
+    .product p {
+      margin-bottom: 10px;
+    }
+
+    .price {
+      color: #b16a12;
+      font-weight: bold;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 11px 15px;
+      cursor: pointer;
+      font-size: 14px;
+      background: #207447;
+      color: white;
+    }
+
+    button:hover {
+      background: #145332;
+    }
+
+    .cart-item {
+      background: white;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 7px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .checkout {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 650px;
+      margin: 20px auto;
+      box-shadow: 0 2px 8px #00000012;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      border: 1px solid #ccd5cc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    .payment-info {
+      background: #edf6ed;
+      border-left: 4px solid #207447;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 5px;
+    }
+
+    .total {
+      font-size: 20px;
+      font-weight: bold;
+      color: #174d32;
+      margin: 15px 0;
+    }
+
+    .notice {
+      background: #fff5df;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    footer {
+      background: #103b27;
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+      margin-top: 30px;
+    }
+
+    footer p {
+      margin: 6px 0;
+    }
+
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 22px;
+      }
+
+      .hero h2 {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>DAOUNA NATURAL SHOP</h1>
+    <p>La nature au service de votre santé et de votre bien-être</p>
+  </header>
+
+  <nav>
+    <a href="#accueil">Accueil</a>
+    <a href="#categories">Catégories</a>
+    <a href="#produits">Produits</a>
+    <a href="#commande">Commander</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <section class="hero" id="accueil">
+    <h2>Bienvenue chez DAOUNA NATURAL SHOP</h2>
+    <p>
+      Découvrez notre sélection de produits Forever Living pour
+      accompagner votre bien-être, votre beauté et vos soins personnels.
+      Commandez facilement depuis votre téléphone.
+    </p>
+    <br>
+    <p><strong>Livraison à Bangui le même jour de la commande.</strong></p>
+    <p>Livraison dans les autres villes : tarif à convenir selon la distance.</p>
+  </section>
+
+  <section class="section" id="categories">
+    <h2>Nos catégories</h2>
+    <div class="categories">
+      <div class="category">Santé et bien-être</div>
+      <div class="category">Beauté</div>
+      <div class="category">Hygiène et soins personnels</div>
+      <div class="category">Soins des animaux</div>
+    </div>
+  </section>
+
+  <section class="section" id="produits">
+    <h2>Notre catalogue de produits</h2>
+    <div class="products" id="product-list"></div>
+  </section>
+
+  <section class="section" id="commande">
+    <h2>Mon panier et ma commande</h2>
+
+    <div id="cart">
+      <p>Votre panier est vide.</p>
+    </div>
+
+    <div class="checkout">
+      <h3>Informations du client</h3>
+
+      <label for="customer-name">Nom et prénom</label>
+      <input id="customer-name" type="text" placeholder="Votre nom complet">
+
+      <label for="customer-phone">Numéro de téléphone</label>
+      <input id="customer-phone" type="tel" placeholder="Votre numéro">
+
+      <label for="delivery-city">Ville de livraison</label>
+      <select id="delivery-city">
+        <option value="">Choisir votre ville</option>
+        <option value="Bangui">Bangui</option>
+        <option value="Autre ville">Autre ville</option>
+      </select>
+
+      <label for="delivery-address">Quartier ou adresse de livraison</label>
+      <input id="delivery-address" type="text" placeholder="Votre quartier ou adresse">
+
+      <label for="payment-method">Mode de paiement</label>
+      <select id="payment-method" onchange="showPaymentInfo()">
+        <option value="">Choisir un mode de paiement</option>
+        <option value="Orange Money">Orange Money</option>
+        <option value="Telecel Money">Telecel Money</option>
+      </select>
+
+      <div id="payment-info" class="payment-info" style="display:none;"></div>
+
+      <div class="notice">
+        <strong>Important :</strong>
+        Le paiement est manuel. Après votre transfert, envoyez la preuve
+        de paiement par WhatsApp. Votre commande sera confirmée après
+        vérification effective du paiement.
+      </div>
+
+      <div class="total" id="grand-total">Total : 0 FCFA</div>
+
+      <button onclick="sendOrder()" style="width:100%;">
+        Envoyer ma commande sur WhatsApp
+      </button>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <h2>Nous contacter</h2>
+    <p style="text-align:center;">
+      WhatsApp commercial : +226 50907411
+    </p>
+    <p style="text-align:center;">
+      Orange Money : 72105610
+    </p>
+    <p style="text-align:center;">
+      Telecel Money : 76559380
+    </p>
+  </section>
+
+  <footer>
+    <h3>DAOUNA NATURAL SHOP</h3>
+    <p>Santé • Bien-être • Beauté • Nature</p>
+    <p>Bangui – République Centrafricaine</p>
+    <p>© 2026 DAOUNA NATURAL SHOP. Tous droits réservés.</p>
+  </footer>
+
+  <script>
+    const products = [
+      {name:"Aloe Vera Gel", price:20000},
+      {name:"Forever Berry", price:20000},
+      {name:"Bits N’Peaches", price:20000},
+      {name:"Forever Freedom", price:28500},
+      {name:"Forever Bright Toothgel", price:6000},
+      {name:"Aloe Ever-Shield Déodorant", price:6000},
+      {name:"Avocado Soap", price:6000},
+      {name:"Lycium Plus", price:25000},
+      {name:"Forever Arctic Sea", price:25000},
+      {name:"Absorbent C", price:14000},
+      {name:"Field of Greens", price:10000},
+      {name:"Nature-Min", price:14000},
+      {name:"Blossom Herbal Tea", price:14000},
+      {name:"Active Boost FAB / FAB X", price:4000},
+      {name:"Forever Lips", price:3000},
+      {name:"Multimaca", price:21000},
+      {name:"Vitolize Men", price:25000},
+      {name:"Vitolize Woman", price:26500},
+      {name:"Bee Pollen", price:12000},
+      {name:"Bee Propolis", price:26000},
+      {name:"Bee Honey", price:14000},
+      {name:"Royal Jelly", price:26000},
+      {name:"Forever C9 Vanille et Chocolat", price:92000},
+      {name:"Vital 4 (Pulpe, Berry, Bits N’Peaches)", price:145000},
+      {name:"Vital 5 Freedom", price:245000}
+    ];
+
+    let cart = [];
+
+    function formatPrice(price) {
+      return price.toLocaleString("fr-FR") + " FCFA";
+    }
+
+    function displayProducts() {
+      const container = document.getElementById("product-list");
+
+      products.forEach((product, index) => {
+        const card = document.createElement("div");
+        card.className = "product";
+
+        const title = document.createElement("h3");
+        title.textContent = product.name;
+
+        const price = document.createElement("p");
+        price.className = "price";
+        price.textContent = formatPrice(product.price);
+
+        const button = document.createElement("button");
+        button.textContent = "Ajouter au panier";
+        button.addEventListener("click", () => addToCart(index));
+
+        card.appendChild(title);
+        card.appendChild(price);
+        card.appendChild(button);
+        container.appendChild(card);
+      });
+    }
+
+    function addToCart(index) {
+      const product = products[index];
+      const existing = cart.find(item => item.name === product.name);
+
+      if (existing) {
+        existing.quantity++;
+      } else {
+        cart.push({
+          name: product.name,
+          price: product.price,
+          quantity: 1
+        });
+      }
+
+      displayCart();
+    }
+
+    function changeQuantity(index, amount) {
+      cart[index].quantity += amount;
+
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
+
+      displayCart();
+    }
+
+    function displayCart() {
+      const container = document.getElementById("cart");
+      container.innerHTML = "";
+
+      if (cart.length === 0) {
+        container.textContent = "Votre panier est vide.";
+      }
+
+      cart.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "cart-item";
+
+        const details = document.createElement("span");
+        details.textContent =
+          item.name + " — " + item.quantity +
+          " × " + formatPrice(item.price);
+
+        const subtotal = document.createElement("strong");
+        subtotal.textContent = formatPrice(item.price * item.quantity);
+
+        const controls = document.createElement("span");
+
+        const minus = document.createElement("button");
+        minus.textContent = "−";
+        minus.addEventListener("click", () => changeQuantity(index, -1));
+
+        const plus = document.createElement("button");
+        plus.textContent = "+";
+        plus.style.marginLeft = "6px";
+        plus.addEventListener("click", () => changeQuantity(index, 1));
+
+        controls.appendChild(minus);
+        controls.appendChild(plus);
+
+        row.appendChild(details);
+        row.appendChild(subtotal);
+        row.appendChild(controls);
+
+        container.appendChild(row);
+      });
+
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
+
+      document.getElementById("grand-total").textContent =
+        "Total produits : " + formatPrice(total);
+    }
+
+    function showPaymentInfo() {
+      const method = document.getElementById("payment-method").value;
+      const box = document.getElementById("payment-info");
+
+      if (method === "Orange Money") {
+        box.style.display = "block";
+        box.textContent =
+          "Orange Money : 72105610. Effectuez votre transfert puis envoyez la preuve par WhatsApp.";
+      } else if (method === "Telecel Money") {
+        box.style.display = "block";
+        box.textContent =
+          "Telecel Money : 76559380. Effectuez votre transfert puis envoyez la preuve par WhatsApp.";
+      } else {
+        box.style.display = "none";
+        box.textContent = "";
+      }
+    }
+
+    function sendOrder() {
+      const name = document.getElementById("customer-name").value.trim();
+      const phone = document.getElementById("customer-phone").value.trim();
+      const city = document.getElementById("delivery-city").value;
+      const address = document.getElementById("delivery-address").value.trim();
+      const payment = document.getElementById("payment-method").value;
+
+      if (cart.length === 0) {
+        alert("Votre panier est vide. Ajoutez au moins un produit.");
+        return;
+      }
+
+      if (!name || !phone || !city || !address || !payment) {
+        alert("Veuillez remplir toutes les informations de commande.");
+        return;
+      }
+
+      const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
+
+      let delivery = "";
+
+      if (city === "Bangui") {
+        delivery = "Livraison : 1 500 FCFA";
+      } else {
+        delivery = "Livraison : tarif à convenir selon la distance";
+      }
+
+      let message = "Bonjour DAOUNA NATURAL SHOP,%0A";
+      message += "Je souhaite passer une commande.%0A%0A";
+      message += "Nom : " + encodeURIComponent(name) + "%0A";
+      message += "Téléphone : " + encodeURIComponent(phone) + "%0A";
+      message += "Ville : " + encodeURIComponent(city) + "%0A";
+      message += "Adresse : " + encodeURIComponent(address) + "%0A%0A";
+      message += "PRODUITS :%0A";
+
+      cart.forEach(item => {
+        message += "- " + encodeURIComponent(item.name) +
+          " x " + item.quantity +
+          " : " + formatPrice(item.price * item.quantity) + "%0A";
+      });
+
+      message += "%0ATotal produits : " + formatPrice(total) + "%0A";
+      message += delivery + "%0A";
+      message += "Paiement choisi : " + encodeURIComponent(payment) + "%0A%0A";
+      message += "Je vais effectuer le transfert et envoyer ma preuve de paiement. Merci de vérifier le paiement avant confirmation.";
+
+      const whatsappUrl =
+        "https://wa.me/22650907411?text=" + message;
+
+      window.open(whatsappUrl, "_blank");
+    }
+
+    displayProducts();
+    displayCart();
+  </script>
+
+</body>
+</html>
