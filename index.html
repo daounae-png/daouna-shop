@@ -108,7 +108,36 @@
       text-align: center;
     }
 
-    .product-image {\n      width: 100%;\n      max-width: 190px;\n      height: 190px;\n      object-fit: contain;\n      display: block;\n      margin: 0 auto 12px;\n    }\n\n    .product h3 {
+    .product {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .product-image {
+      width: 104px;
+      height: 104px;
+      flex: 0 0 104px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .product-details {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .product-details h3 {
+      margin-bottom: 8px;
+    }
+
+    .product-details p {
+      margin-bottom: 10px;
+    }
+
+    .product h3 {
       color: #174d32;
       font-size: 17px;
       margin-bottom: 8px;
@@ -374,6 +403,9 @@
         const card = document.createElement("div");
         card.className = "product";
 
+        const details = document.createElement("div");
+        details.className = "product-details";
+
         const title = document.createElement("h3");
         title.textContent = product.name;
 
@@ -385,9 +417,19 @@
         button.textContent = "Ajouter au panier";
         button.addEventListener("click", () => addToCart(index));
 
-        card.appendChild(title);
-        card.appendChild(price);
-        card.appendChild(button);
+        details.appendChild(title);
+        details.appendChild(price);
+        details.appendChild(button);
+
+        if (product.image) {
+          const image = document.createElement("img");
+          image.className = "product-image";
+          image.src = product.image;
+          image.alt = product.name;
+          card.appendChild(image);
+        }
+
+        card.appendChild(details);
         container.appendChild(card);
       });
     }
