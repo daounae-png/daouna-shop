@@ -362,7 +362,7 @@
   </footer>
 
   <script>
-    const products = [
+    let products = [
       {name:"Aloe Vera Gel", price:20000, image:"images/forever-aloe-vera-gel.webp"},
       {name:"Forever Berry Nectar", price:20000, image:"images/forever-berry-nectar.webp"},
       {name:"Bits N’Peaches", price:20000, image:"data:image/webp;base64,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"},
@@ -423,8 +423,26 @@
       return price.toLocaleString("fr-FR") + " FCFA";
     }
 
+
+    async function loadProducts() {
+      try {
+        const response = await fetch(
+          "https://tqajpnxfqtnyodflvuxj.supabase.co/rest/v1/products?select=name,price_xaf,image_url&is_active=eq.true&order=name.asc",
+          { headers: { "apikey": "sb_publishable_-IN4bN2reiMi0qvyemAvcw_pkj3rODL" } }
+        );
+        if (!response.ok) throw new Error("Catalogue distant indisponible");
+        const rows = await response.json();
+        if (!Array.isArray(rows) || rows.length === 0) throw new Error("Catalogue vide");
+        products = rows.map(p => ({ name: p.name, price: p.price_xaf, image: p.image_url || null }));
+      } catch (error) {
+        console.warn("Catalogue Supabase indisponible, affichage du catalogue local.", error);
+      }
+      displayProducts();
+    }
+
     function displayProducts() {
       const container = document.getElementById("product-list");
+      container.innerHTML = "";
 
       products.forEach((product, index) => {
         const card = document.createElement("div");
@@ -538,8 +556,12 @@
         0
       );
 
+      const city = document.getElementById("delivery-city").value;
+      const delivery = city === "Bangui" ? 1500 : 0;
+      const deliveryText = city === "Bangui" ? formatPrice(delivery) : (city ? "à convenir" : "à calculer");
       document.getElementById("grand-total").textContent =
-        "Total produits : " + formatPrice(total);
+        "Produits : " + formatPrice(total) + " | Livraison : " + deliveryText +
+        (city === "Bangui" ? " | Total : " + formatPrice(total + delivery) : "");
     }
 
     function showPaymentInfo() {
@@ -615,7 +637,7 @@
         message += "Paiement choisi : " + payment + "\n";
         message += "Commande enregistrée. Je vais envoyer la preuve de paiement après transfert.";
 
-        window.open("https://wa.me/22650907411?text=" + encodeURIComponent(message), "_blank");
+        window.location.href = "https://wa.me/22650907411?text=" + encodeURIComponent(message);
         alert("Commande n°" + result.order_number + " enregistrée avec succès !");
       } catch (error) {
         alert(error.message || "Erreur. Veuillez réessayer ou nous contacter sur WhatsApp.");
@@ -624,7 +646,8 @@
         button.textContent = "Envoyer ma commande sur WhatsApp";
       }
     }
-    displayProducts();
+    document.getElementById("delivery-city").addEventListener("change", updateTotal);
+    loadProducts();
     displayCart();
   </script>
 
