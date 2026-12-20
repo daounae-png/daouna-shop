@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daounashop.daouna-e.workers.dev/sitemap.xml
