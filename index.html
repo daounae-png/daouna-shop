@@ -560,7 +560,7 @@
       }
     }
 
-    function sendOrder() {
+    async function sendOrder() {
       const name = document.getElementById("customer-name").value.trim();
       const phone = document.getElementById("customer-phone").value.trim();
       const city = document.getElementById("delivery-city").value;
@@ -571,50 +571,59 @@
         alert("Votre panier est vide. Ajoutez au moins un produit.");
         return;
       }
-
       if (!name || !phone || !city || !address || !payment) {
         alert("Veuillez remplir toutes les informations de commande.");
         return;
       }
 
-      const total = cart.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0
-      );
+      const button = document.querySelector('button[onclick="sendOrder()"]');
+      button.disabled = true;
+      button.textContent = "Enregistrement de la commande...";
 
-      let delivery = "";
+      try {
+        const response = await fetch("https://tqajpnxfqtnyodflvuxj.supabase.co/functions/v1/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_name: name,
+            customer_phone: phone,
+            delivery_city: city,
+            delivery_address: address,
+            payment_method: payment,
+            items: cart.map(item => ({ name: item.name, quantity: item.quantity }))
+          })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || "La commande n'a pas pu être enregistrée.");
+        }
 
-      if (city === "Bangui") {
-        delivery = "Livraison : 1 500 FCFA";
-      } else {
-        delivery = "Livraison : tarif à convenir selon la distance";
+        let message = "Bonjour DAOUNA NATURAL SHOP,\n";
+        message += "Je souhaite confirmer ma commande n°" + result.order_number + ".\n\n";
+        message += "Nom : " + name + "\n";
+        message += "Téléphone : " + phone + "\n";
+        message += "Ville : " + city + "\n";
+        message += "Adresse : " + address + "\n\n";
+        message += "PRODUITS :\n";
+        cart.forEach(item => {
+          message += "- " + item.name + " x " + item.quantity +
+            " : " + formatPrice(item.price * item.quantity) + "\n";
+        });
+        message += "\nTotal produits : " + formatPrice(result.total_xaf - result.delivery_fee_xaf) + "\n";
+        message += "Livraison : " + formatPrice(result.delivery_fee_xaf) + "\n";
+        message += "TOTAL À PAYER : " + formatPrice(result.total_xaf) + "\n";
+        message += "Paiement choisi : " + payment + "\n";
+        message += "Commande enregistrée. Je vais envoyer la preuve de paiement après transfert.";
+
+        window.open("https://wa.me/22650907411?text=" + encodeURIComponent(message), "_blank");
+        alert("Commande n°" + result.order_number + " enregistrée avec succès !");
+      } catch (error) {
+        alert(error.message || "Erreur. Veuillez réessayer ou nous contacter sur WhatsApp.");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Envoyer ma commande sur WhatsApp";
       }
-
-      let message = "Bonjour DAOUNA NATURAL SHOP,%0A";
-      message += "Je souhaite passer une commande.%0A%0A";
-      message += "Nom : " + encodeURIComponent(name) + "%0A";
-      message += "Téléphone : " + encodeURIComponent(phone) + "%0A";
-      message += "Ville : " + encodeURIComponent(city) + "%0A";
-      message += "Adresse : " + encodeURIComponent(address) + "%0A%0A";
-      message += "PRODUITS :%0A";
-
-      cart.forEach(item => {
-        message += "- " + encodeURIComponent(item.name) +
-          " x " + item.quantity +
-          " : " + formatPrice(item.price * item.quantity) + "%0A";
-      });
-
-      message += "%0ATotal produits : " + formatPrice(total) + "%0A";
-      message += delivery + "%0A";
-      message += "Paiement choisi : " + encodeURIComponent(payment) + "%0A%0A";
-      message += "Je vais effectuer le transfert et envoyer ma preuve de paiement. Merci de vérifier le paiement avant confirmation.";
-
-      const whatsappUrl =
-        "https://wa.me/22650907411?text=" + message;
-
-      window.open(whatsappUrl, "_blank");
     }
-
     displayProducts();
     displayCart();
   </script>
