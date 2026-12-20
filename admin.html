@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration — Daouna Natural Shop</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#24352b;background:#f3f7f2}*{box-sizing:border-box}body{margin:0}header{background:#173e2b;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center}main{max-width:1100px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 3px 18px #193b2510}h1{font-size:21px;margin:0}h2{font-size:19px;margin:0 0 15px}input,select,button{font:inherit;padding:11px;border:1px solid #ccd8ce;border-radius:8px;max-width:100%}input,select{width:100%;background:white}button{background:#246b43;color:white;border:0;cursor:pointer}button.secondary{background:#e7eee8;color:#21432e}button.danger{background:#a33333}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.muted{color:#637268;font-size:13px}.hidden{display:none!important}.order{border:1px solid #e1e9e2;border-radius:10px;padding:14px;margin:12px 0}.order h3{margin:0 0 8px;font-size:16px}.order p{margin:5px 0}.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px}.status{font-weight:bold;color:#285e3d}.top-actions{display:flex;gap:8px;align-items:center}.notice{padding:10px;border-radius:8px;background:#fff4d8;color:#654a13;margin:10px 0}label{font-size:13px;color:#506157;display:block;margin:5px 0}
+</style>
+</head>
+<body>
+<header><h1>Daouna Natural Shop · Administration</h1><div class="top-actions"><span id="who" class="muted" style="color:#dce9df"></span><button id="logout" class="secondary hidden">Déconnexion</button></div></header>
+<main>
+<section id="login" class="panel">
+<h2>Connexion administrateur</h2><p class="muted">Accès réservé au compte administrateur autorisé.</p>
+<form id="login-form"><div class="grid"><div><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div><label>Mot de passe</label><input id="password" type="password" required autocomplete="current-password"></div></div><p><button type="submit">Se connecter</button></p></form><div id="login-msg" class="muted" role="status"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="row"><div><h2>Tableau de bord</h2><p class="muted">Commandes, paiements et catalogue en temps réel.</p></div><button id="refresh" class="secondary">Actualiser</button></div><div class="grid"><div><strong id="count-orders">0</strong><p class="muted">Commandes</p></div><div><strong id="count-pending">0</strong><p class="muted">Paiements en attente</p></div><div><strong id="count-products">0</strong><p class="muted">Produits actifs</p></div></div></div>
+<div class="panel"><h2>Commandes reçues</h2><div id="orders"><p class="muted">Chargement…</p></div></div>
+<div class="panel"><h2>Gestion du catalogue</h2><form id="product-form"><input type="hidden" id="product-id"><div class="grid"><div><label>Nom du produit</label><input id="product-name" required></div><div><label>Prix (FCFA)</label><input id="product-price" type="number" min="0" step="1" required></div><div><label>Catégorie</label><select id="product-category"></select></div><div><label>Image (URL)</label><input id="product-image" type="url" placeholder="https://…"></div></div><p class="row"><button type="submit">Enregistrer le produit</button><button type="button" id="cancel-edit" class="secondary">Effacer</button></p></form><div id="products"></div></div>
+</section>
+<div id="global-msg" class="muted" role="status"></div>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+const supabase=createClient('https://tqajpnxfqtnyodflvuxj.supabase.co','sb_publishable_-IN4bN2reiMi0qvyemAvcw_pkj3rODL');
+const $=id=>document.getElementById(id);
+let categories=[];
+const money=n=>Number(n||0).toLocaleString('fr-FR')+' FCFA';
+function msg(s){$('global-msg').textContent=s||''}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function requireAdmin(session){
+ if(!session){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden');return false}
+ const {data:{user}}=await supabase.auth.getUser();
+ if(user?.app_metadata?.role!=='admin'){await supabase.auth.signOut();$('login-msg').textContent="Ce compte n'a pas les droits administrateur.";return false}
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');$('who').textContent=user.email||'Administrateur';
+ await loadAll();return true;
+}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();$('login-msg').textContent='Connexion…';const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-msg').textContent='Connexion refusée : '+error.message;return}await requireAdmin(data.session)});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload()});
+$('refresh').addEventListener('click',loadAll);
+supabase.auth.onAuthStateChange((_event,session)=>{if(session) setTimeout(()=>requireAdmin(session),0)});
+async function loadAll(){msg('Chargement des données…');await Promise.all([loadOrders(),loadProducts(),loadCategories()]);msg('Données actualisées.')}
+async function loadOrders(){
+ const {data,error}=await supabase.from('orders').select('id,order_number,customer_name,customer_phone,delivery_city,delivery_address,delivery_fee_xaf,subtotal_xaf,total_xaf,payment_method,payment_status,order_status,created_at,order_items(product_name,unit_price_xaf,quantity,line_total_xaf),payments(id,status,method,amount_xaf,transaction_reference)').order('created_at',{ascending:false}).limit(100);
+ if(error){$('orders').textContent='Erreur de lecture des commandes : '+error.message;return}
+ $('count-orders').textContent=data.length;$('count-pending').textContent=data.filter(o=>o.payment_status==='pending').length;
+ $('orders').innerHTML=data.length?data.map(o=>`<article class="order"><h3>Commande #${escapeHtml(o.order_number)} · ${escapeHtml(o.customer_name)}</h3><p>${escapeHtml(new Date(o.created_at).toLocaleString('fr-FR'))} · ${escapeHtml(o.customer_phone)}</p><p>${escapeHtml(o.delivery_city)} — ${escapeHtml(o.delivery_address)}</p><p>${(o.order_items||[]).map(i=>escapeHtml(i.product_name)+' × '+i.quantity+' ('+money(i.line_total_xaf)+')').join('<br>')}</p><p>Sous-total : ${money(o.subtotal_xaf)} · Livraison : ${money(o.delivery_fee_xaf)} · <b>Total : ${money(o.total_xaf)}</b></p><p>Paiement : ${escapeHtml(o.payment_method)} · <span class="status">${escapeHtml(o.payment_status)}</span></p><div class="actions"><label>État commande<select data-order="${o.id}" class="order-status">${['new','confirmed','preparing','shipped','delivered','cancelled'].map(s=>`<option ${o.order_status===s?'selected':''} value="${s}">${s}</option>`).join('')}</select></label><label>État paiement<select data-payment="${(o.payments||[])[0]?.id||''}" data-orderid="${o.id}" class="payment-status" ${!(o.payments||[])[0]?'disabled':''}>${['pending','proof_sent','verified','rejected','refunded'].map(s=>`<option ${o.payment_status===s?'selected':''} value="${s}">${s}</option>`).join('')}</select></label><button class="secondary" data-wa="${escapeHtml(o.customer_phone)}">WhatsApp client</button></div></article>`).join(''):'Aucune commande pour le moment.';
+ $('orders').querySelectorAll('.order-status').forEach(el=>el.addEventListener('change',async()=>{const {error}=await supabase.from('orders').update({order_status:el.value,updated_at:new Date().toISOString()}).eq('id',el.dataset.order);msg(error?'Erreur : '+error.message:'Statut commande mis à jour.');if(!error)loadOrders()}));
+ $('orders').querySelectorAll('.payment-status').forEach(el=>el.addEventListener('change',async()=>{if(!el.dataset.payment)return;const status=el.value;const {error:e1}=await supabase.from('payments').update({status,verified_at:status==='verified'?new Date().toISOString():null}).eq('id',el.dataset.payment);if(!e1){await supabase.from('orders').update({payment_status:status,updated_at:new Date().toISOString()}).eq('id',el.dataset.orderid)}msg(e1?'Erreur : '+e1.message:'Paiement mis à jour.');if(!e1)loadOrders()}));
+ $('orders').querySelectorAll('[data-wa]').forEach(el=>el.addEventListener('click',()=>window.open('https://wa.me/'+String(el.dataset.wa).replace(/\D/g,''),'_blank')));
+}
+async function loadCategories(){const {data,error}=await supabase.from('categories').select('id,name').eq('is_active',true).order('sort_order');if(error){msg(error.message);return}categories=data||[];$('product-category').innerHTML=categories.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('')}
+async function loadProducts(){const {data,error}=await supabase.from('products').select('id,name,price_xaf,image_url,is_active,category_id').order('name');if(error){$('products').textContent=error.message;return}$('count-products').textContent=(data||[]).filter(p=>p.is_active).length;$('products').innerHTML=(data||[]).map(p=>`<div class="order row"><div><b>${escapeHtml(p.name)}</b><div class="muted">${money(p.price_xaf)} · ${p.is_active?'Actif':'Masqué'}</div></div><button class="secondary" data-edit="${p.id}">Modifier</button><button class="danger" data-toggle="${p.id}" data-active="${p.is_active}">${p.is_active?'Masquer':'Réactiver'}</button></div>`).join('');$('products').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{const p=data.find(x=>x.id===b.dataset.edit);$('product-id').value=p.id;$('product-name').value=p.name;$('product-price').value=p.price_xaf;$('product-image').value=p.image_url||'';$('product-category').value=p.category_id||'';window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}));$('products').querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',async()=>{const {error}=await supabase.from('products').update({is_active:b.dataset.active!=='true',updated_at:new Date().toISOString()}).eq('id',b.dataset.toggle);msg(error?error.message:'Disponibilité modifiée.');if(!error)loadProducts()}))}
+$('product-form').addEventListener('submit',async e=>{e.preventDefault();const id=$('product-id').value;const payload={name:$('product-name').value.trim(),slug:$('product-name').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),price_xaf:Number($('product-price').value),image_url:$('product-image').value.trim()||null,category_id:$('product-category').value||null,updated_at:new Date().toISOString()};const {error}=id?await supabase.from('products').update(payload).eq('id',id):await supabase.from('products').insert(payload);msg(error?'Erreur : '+error.message:'Produit enregistré.');if(!error){$('product-form').reset();$('product-id').value='';loadProducts()}});
+$('cancel-edit').addEventListener('click',()=>{$('product-form').reset();$('product-id').value=''});
+const {data:{session}}=await supabase.auth.getSession();if(session)await requireAdmin(session);
+</script>
+</body></html>
