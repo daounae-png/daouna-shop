@@ -15,7 +15,7 @@
 <form id="login-form"><div class="grid"><div><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div><label>Mot de passe</label><input id="password" type="password" required autocomplete="current-password"></div></div><p><button type="submit">Se connecter</button></p></form><div id="login-msg" class="muted" role="status"></div>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel"><div class="row"><div><h2>Tableau de bord</h2><p class="muted">Commandes, paiements et catalogue en temps réel.</p></div><button id="refresh" class="secondary">Actualiser</button></div><div class="grid"><div><strong id="count-orders">0</strong><p class="muted">Commandes</p></div><div><strong id="count-pending">0</strong><p class="muted">Paiements en attente</p></div><div><strong id="count-products">0</strong><p class="muted">Produits actifs</p></div></div></div>
+<div id="order-alert" class="notice hidden" role="alert"></div><div class="panel"><div class="row"><div><h2>Tableau de bord</h2><p class="muted">Commandes, paiements et catalogue en temps réel.</p></div><button id="refresh" class="secondary">Actualiser</button></div><div class="grid"><div><strong id="count-orders">0</strong><p class="muted">Commandes</p></div><div><strong id="count-pending">0</strong><p class="muted">Paiements en attente</p></div><div><strong id="count-products">0</strong><p class="muted">Produits actifs</p></div></div></div>
 <div class="panel"><h2>Commandes reçues</h2><div id="orders"><p class="muted">Chargement…</p></div></div>
 <div class="panel"><h2>Gestion du catalogue</h2><form id="product-form"><input type="hidden" id="product-id"><div class="grid"><div><label>Nom du produit</label><input id="product-name" required></div><div><label>Prix (FCFA)</label><input id="product-price" type="number" min="0" step="1" required></div><div><label>Catégorie</label><select id="product-category"></select></div><div><label>Image (URL)</label><input id="product-image" type="url" placeholder="https://…"></div><div><label>Stock disponible</label><input id="product-stock" type="number" min="0" step="1" value="0" required></div><div><label>Seuil d’alerte stock</label><input id="product-threshold" type="number" min="0" step="1" value="5" required></div></div><p class="row"><button type="submit">Enregistrer le produit</button><button type="button" id="cancel-edit" class="secondary">Effacer</button></p></form><div id="products"></div></div>
 </section>
@@ -25,7 +25,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
 const supabase=createClient('https://tqajpnxfqtnyodflvuxj.supabase.co','sb_publishable_-IN4bN2reiMi0qvyemAvcw_pkj3rODL');
 const $=id=>document.getElementById(id);
-let categories=[];
+let categories=[];\nlet ordersChannel=null;\nfunction announceNewOrder(row){const box=$('order-alert');box.classList.remove('hidden');box.textContent='Nouvelle commande reçue : '+(row.order_number||row.id)+'. Consultez la rubrique Commandes reçues.';if('Notification' in window && Notification.permission==='granted'){new Notification('Nouvelle commande - Daouna Natural Shop',{body:'Commande '+(row.order_number||row.id)+' reçue.'});}}\nasync function startOrderRealtime(){if(ordersChannel)return;if('Notification' in window && Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}ordersChannel=supabase.channel('admin-orders-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},payload=>{announceNewOrder(payload.new);loadOrders()}).subscribe();}
 const money=n=>Number(n||0).toLocaleString('fr-FR')+' FCFA';
 function msg(s){$('global-msg').textContent=s||''}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -34,7 +34,7 @@ async function requireAdmin(session){
  const {data:{user}}=await supabase.auth.getUser();
  if(user?.app_metadata?.role!=='admin'){await supabase.auth.signOut();$('login-msg').textContent="Ce compte n'a pas les droits administrateur.";return false}
  $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');$('who').textContent=user.email||'Administrateur';
- await loadAll();return true;
+ await loadAll();await startOrderRealtime();return true;
 }
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();$('login-msg').textContent='Connexion…';const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-msg').textContent='Connexion refusée : '+error.message;return}await requireAdmin(data.session)});
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload()});
